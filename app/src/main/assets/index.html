@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Отметка посещаемости</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .info-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .info-card h2 {
+            font-size: 18px;
+            margin-bottom: 8px;
+            opacity: 0.9;
+        }
+
+        .info-card p {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            background: white;
+            transition: border-color 0.3s;
+            appearance: none;
+            background-image: url("image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23333' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        select:disabled {
+            background: #f5f5f5;
+            color: #999;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .btn-submit:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .message {
+            padding: 14px 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: center;
+            font-weight: 500;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .student-list {
+            margin-top: 30px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .student-list h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .student-list h3::before {
+            content: '✓';
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            background: #4CAF50;
+            color: white;
+            border-radius: 50%;
+            font-size: 14px;
+        }
+
+        .student-count {
+            background: #667eea;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 14px;
+            margin-left: auto;
+        }
+
+        .student-item {
+            padding: 12px 15px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #4CAF50;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .student-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .student-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .student-group {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .student-time {
+            color: #999;
+            font-size: 13px;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 30px 20px;
+            font-style: italic;
+        }
+
+        .loading {
+            text-align: center;
+            color: #666;
+            padding: 20px;
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #e0e0e0;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #999;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Отметка посещаемости</h1>
+        <p class="subtitle">Отметьтесь на занятии через эту форму</p>
+
+        <div class="info-card">
+            <h2>Предмет</h2>
+            <p id="subjectName">Загрузка...</p>
+        </div>
+
+        <form id="attendanceForm">
+            <div class="form-group">
+                <label for="studentId">Выберите свою фамилию из списка:</label>
+                <select id="studentId" name="studentId" required disabled>
+                    <option value="">Загрузка списка...</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-submit" id="submitBtn" disabled>
+                ✅ Отметиться на занятии
+            </button>
+        </form>
+
+        <div id="message"></div>
+
+        <div class="student-list">
+            <h3>
+                Отметившиеся сегодня
+                <span class="student-count" id="studentCount">0</span>
+            </h3>
+            <div id="attendedList">
+                <div class="loading">Загрузка</div>
+            </div>
+        </div>
+
+        <div class="footer">
+            Система учета посещаемости
+        </div>
+    </div>
+
+    <script>
+        let studentsLoaded = false;
+
+        // Загрузка информации о предмете
+        async function loadSubject() {
+            try {
+                const response = await fetch('/api/status');
+                const status = await response.json();
+                document.getElementById('subjectName').textContent = status.subject || 'Не указан';
+            } catch (err) {
+                document.getElementById('subjectName').textContent = 'Ошибка загрузки';
+            }
+        }
+
+        // Загрузка списка студентов
+        async function loadStudents() {
+            try {
+                const response = await fetch('/api/students');
+                const students = await response.json();
+
+                const select = document.getElementById('studentId');
+                select.innerHTML = '<option value="">-- Выберите из списка --</option>';
+
+                if (students && students.length > 0) {
+                    students.forEach(student => {
+                        const option = document.createElement('option');
+                        option.value = student.id;
+                        option.textContent = `${student.name} (${student.group})`;
+                        select.appendChild(option);
+                    });
+
+                    select.disabled = false;
+                    document.getElementById('submitBtn').disabled = false;
+                    studentsLoaded = true;
+                } else {
+                    select.innerHTML = '<option value="">Список пуст</option>';
+                }
+            } catch (err) {
+                const select = document.getElementById('studentId');
+                select.innerHTML = '<option value="">Ошибка загрузки</option>';
+            }
+        }
+
+        // Обработка формы
+        document.getElementById('attendanceForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const studentId = document.getElementById('studentId').value;
+            const submitBtn = document.getElementById('submitBtn');
+            const msgDiv = document.getElementById('message');
+
+            if (!studentId) {
+                showMessage('Выберите студента из списка', 'error');
+                return;
+            }
+
+            // Блокируем кнопку на время запроса
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Отправка...';
+
+            try {
+                const response = await fetch('/api/mark', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ studentId: studentId })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showMessage(result.message, 'success');
+                    // Очищаем форму после успешной отметки
+                    document.getElementById('studentId').value = '';
+                } else {
+                    showMessage(result.message, 'error');
+                }
+
+                // Обновляем список отметившихся
+                loadAttended();
+
+            } catch (err) {
+                showMessage('Ошибка соединения с сервером', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '✅ Отметиться на занятии';
+            }
+        });
+
+        // Показ сообщения
+        function showMessage(text, type) {
+            const msgDiv = document.getElementById('message');
+            msgDiv.className = 'message ' + type;
+            msgDiv.textContent = text;
+
+            // Автоматически скрываем сообщение через 5 секунд
+            setTimeout(() => {
+                msgDiv.className = 'message';
+                msgDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // Загрузка списка отметившихся
+        async function loadAttended() {
+            try {
+                const response = await fetch('/api/attendance');
+                const records = await response.json();
+
+                const list = document.getElementById('attendedList');
+                const countSpan = document.getElementById('studentCount');
+
+                countSpan.textContent = records.length;
+
+                if (!records || records.length === 0) {
+                    list.innerHTML = '<div class="empty-state">Пока никто не отметился<br>Будьте первым!</div>';
+                    return;
+                }
+
+                list.innerHTML = '';
+                records.forEach(record => {
+                    const item = document.createElement('div');
+                    item.className = 'student-item';
+
+                    const time = new Date(record.timestamp);
+                    const timeStr = time.toLocaleTimeString('ru-RU', {
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+
+                    item.innerHTML = `
+                        <div>
+                            <div class="student-name">${record.studentName}</div>
+                            <div class="student-group">${record.group}</div>
+                        </div>
+                        <div class="student-time">${timeStr}</div>
+                    `;
+
+                    list.appendChild(item);
+                });
+
+            } catch (err) {
+                console.error('Ошибка загрузки списка:', err);
+                document.getElementById('attendedList').innerHTML =
+                    '<div class="empty-state">Ошибка загрузки списка</div>';
+            }
+        }
+
+        // Инициализация
+        loadSubject();
+        loadStudents();
+        loadAttended();
+
+        // Автообновление списка каждые 5 секунд
+        setInterval(loadAttended, 5000);
+    </script>
+</body>
+</html>
